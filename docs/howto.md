@@ -73,22 +73,30 @@ HTMLを直接編集する必要はありません。
 2. `works.json` の作品に `"cover": "images/covers/{作品ID}.jpg"` を追加。
 3. Caitaリンクカード専用の画像は `static/images/cards/` に置き、リンクの `image` に指定（省略時は表紙を使用）。
 4. 差し替えは同じファイル名で上書きするだけでよい。
-5. 外部サイト（Caita等）の画像をビルド時に自動取得したり、直リンクしたりしない。
+5. Caita などに掲載している表紙は、保存せずに外部画像のURLを直接指定できる（下記）。
 
-### Caita等の掲載ページからサムネイルを取得する場合（作者の指示があるときのみ）
+### Caita 等の表紙・サムネイルを使う場合（外部画像を直接表示）
 
-作者自身の作品の掲載ページにある画像（og:image）は、作者の指示があれば作業時に1回だけ取得して使ってよい。
-1. 掲載ページのHTMLから `<meta property="og:image">` のURLを確認する（Caita の画像は `caita-image.com` にある）
-2. 画像をダウンロードし、内容を確認する（成人向け表現・第三者の素材がないこと）
-3. 幅480px程度のJPEGに縮小し、`static/images/cards/`（または `covers/`）に保存する
-4. リンクの `image`（表紙なら作品の `cover`）に指定する
-- 作業環境のネットワークで該当サイトが許可されている必要がある（現在の環境「zonarouzo.github.io」では caita.ai / caita-image.com / ncode.syosetu.com / static.syosetu.com / kakuyomu.jp を許可済み）。
+作者の作品の掲載ページにある画像は、**ダウンロードせず URL をそのまま指定**する。
+1. 掲載ページの `<meta property="og:image" content="...">` の URL を確認する（Caita の画像は `https://caita-image.com/image/...`）
+2. 画像の内容を確認する（成人向け表現・第三者の素材がないこと）
+3. 作品の `cover`、またはリンクの `image` に URL をそのまま書く
+   ```json
+   "cover": "https://caita-image.com/image/01KGCQ8YMB2PBMSMPYWW4VHZJA.jpeg"
+   ```
+- 表示時の処理（`components.mjs` の `img()`）
+  - `loading="lazy"`（画面外の画像は表示位置に近づくまで読み込まない）と `decoding="async"`。作品詳細ページの表紙だけは優先読み込み（`fetchpriority="high"`）
+  - `caita-image.com` は `?w=幅` で縮小版を返すため、表示幅の 1x/2x の縮小版だけを読み込む（元画像は 1〜2.5MB あるため）。縮小に対応するホストは `RESIZABLE_HOSTS` で管理
+  - `referrerpolicy="no-referrer"`（閲覧元URLを外部に送らない）
+  - 読み込みに失敗した場合は画像を隠し、タイトル入りのプレースホルダーを表示
+- 外部サイト側で画像が差し替え・削除されると表示も変わる（失敗時はプレースホルダー）。
+- 作業環境から掲載ページを確認するには、ネットワークで該当サイトの許可が必要（環境「zonarouzo.github.io」で caita.ai / caita-image.com / ncode.syosetu.com / static.syosetu.com / kakuyomu.jp を許可済み）。
 
 ### 投稿サイトのアイコン（favicon）
 
-- `static/images/platforms/{投稿サイトID}.png`（64×64のPNG）に置き、`site.json` の `platforms[].icon` に指定する。
-- 現在登録済み: Caita（caita.ai/favicon.ico）、小説家になろう（static.syosetu.com の narou.ico）、カクヨム（kakuyomu.jp の app-256.png）。
-- 原石航路は掲載作品ができた時点で同様に取得・登録する。
+- 各サイトの favicon の URL を `site.json` の `platforms[].icon` に直接指定する（保存しない）。
+- 現在の登録: Caita `https://caita.ai/favicon.ico`、小説家になろう `https://static.syosetu.com/view/images/narou.ico`、カクヨム `https://kakuyomu.jp/images/brand/favicons/app-256.png`
+- 原石航路は掲載作品ができた時点で同様に登録する。
 
 その他の画像:
 - サイトロゴ（現在は作者提供の正式ロゴ）

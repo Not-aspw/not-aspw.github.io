@@ -83,6 +83,7 @@ body {
 }
 main { flex: 1; background: var(--color-bg); padding-bottom: 4rem; }
 img { max-width: 100%; height: auto; display: block; }
+[hidden] { display: none !important; }
 a { color: var(--color-link); text-underline-offset: 0.2em; }
 a:hover { color: var(--color-accent-strong); }
 :focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
@@ -204,6 +205,10 @@ ul { padding: 0; margin: 0; list-style: none; }
   box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.04);
 }
 .cover-placeholder span { display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }
+/* 表紙画像あり：読み込み中・失敗時は背後のプレースホルダー（タイトル）が見える */
+.cover-frame { position: relative; padding: 0; }
+.cover-frame > span { padding: 12%; }
+.cover-frame > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
 .cover-placeholder--mermaid { background: linear-gradient(160deg, #e3f2f8, #a8d0e4); color: #1d4a66; }
 
 /* ---------- work list (list format) ---------- */
@@ -267,9 +272,11 @@ ul { padding: 0; margin: 0; list-style: none; }
 }
 .link-card:hover { box-shadow: var(--shadow-hover); border-color: var(--color-accent); color: var(--color-text); }
 .link-card__thumb { flex: 0 0 88px; }
-.link-card__thumb img, .link-card__placeholder {
-  width: 100%; aspect-ratio: var(--card-image-aspect); object-fit: cover; border-radius: var(--radius-small);
+.link-card__placeholder {
+  position: relative; overflow: hidden;
+  width: 100%; aspect-ratio: var(--card-image-aspect); border-radius: var(--radius-small);
 }
+.link-card__placeholder > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .link-card__placeholder {
   display: flex; align-items: center; justify-content: center; font-family: var(--font-logo); font-size: 1rem;
   background: linear-gradient(160deg, var(--color-placeholder-from), var(--color-placeholder-to)); color: var(--color-accent-strong);

@@ -3,7 +3,9 @@
 すべて `data/` 配下の JSON です。JSONにはコメントが書けないため、仕様はこのファイルに記載します。
 **配列の順番がそのまま公開画面の掲載順になります。** 自動ソートは一切行いません。
 
-画像パスは `static/` からの相対パスで書きます（例: `images/covers/work-x.jpg` → `static/images/covers/work-x.jpg`）。外部URLの画像は使用できません。
+画像は次のどちらかで指定します。
+- サイト内の画像: `static/` からの相対パス（例: `images/covers/work-x.jpg` → `static/images/covers/work-x.jpg`）
+- 外部画像: `https://` から始まるURL（Caita の表紙・投稿サイトのfaviconなど。保存せず直接表示します。docs/howto.md 参照）
 
 ## data/works.json — 作品情報
 
@@ -100,7 +102,7 @@ URLが登録されていない投稿サイトは表示されません。Caita未
 | `headerLogo` | ヘッダー用の小さいロゴ画像（省略時は `logo`） |
 | `ogImage` | 共通OGP画像 |
 | `xAccount` | X のアカウント名（`@xxx`。設定すると `twitter:site` を出力） |
-| `platforms` | 投稿サイトの定義。配列順が表示順。`display: "card"` はリンクカード、`"button"` は控えめなボタン。`icon` にサイトのアイコン画像（`images/platforms/xxx.png`）を指定するとリンクの横に表示 |
+| `platforms` | 投稿サイトの定義。配列順が表示順。`display: "card"` はリンクカード、`"button"` は控えめなボタン。`icon` にサイトのfaviconのURL（またはサイト内の画像パス）を指定するとリンクの横に表示 |
 | `about.icon` | 作者アイコン画像 |
 | `about.bio` | 自己紹介文 |
 | `about.x` | X プロフィールURL |
@@ -127,7 +129,7 @@ URLが登録されていない投稿サイトは表示されません。Caita未
 - 存在しない作品IDの参照（featured / グループ / related / mainWorkId）
 - 必須項目の不足（id, title, category, series など）
 - 不正なURL、http(s) 以外のURL、掲載禁止サイト（ムーンライトノベルズ等）へのリンク
-- 存在しないローカル画像、外部URLの画像
+- 存在しないローカル画像、https でない外部画像URL
 - 未定義の投稿サイトID
 
 警告（ビルドは続行）:

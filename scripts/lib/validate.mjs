@@ -26,7 +26,9 @@ export function validate(data) {
     if (p == null || p === '') return;
     if (typeof p !== 'string') return errors.push(`${where}: 画像パスは文字列で指定してください`);
     if (/^[a-z]+:\/\//i.test(p) || p.startsWith('//')) {
-      return errors.push(`${where}: 外部URLの画像は使用できません。static/ 配下に配置したファイルのパスを指定してください (${p})`);
+      // 外部画像（作者の作品の掲載ページの画像・投稿サイトのfavicon）は https のURLで直接表示する
+      if (!/^https:\/\//i.test(p)) return errors.push(`${where}: 外部画像は https:// のURLで指定してください (${p})`);
+      return checkUrl(where, p);
     }
     if (p.startsWith('/')) return errors.push(`${where}: 画像パスは先頭の / なしで指定してください (${p})`);
     if (!fs.existsSync(path.join(STATIC_DIR, p))) errors.push(`${where}: 画像ファイルが存在しません: static/${p}`);

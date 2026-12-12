@@ -18,6 +18,55 @@ export const paragraphs = (text) =>
 /** 値がある時だけ描画するためのヘルパー */
 export const when = (cond, fn) => (cond ? fn() : '');
 
+export const isExternal = (p) => /^https?:\/\//i.test(String(p ?? ''));
+
+/**
+ * 画像の縮小版URLを返せるホストと、そのパラメーター名。
+ * ここに登録されたホストの画像は、表示サイズに合わせた縮小版（1x/2x）を読み込む。
+ * パラメーターが無視されても元画像が表示されるだけなので安全。
+ */
+const RESIZABLE_HOSTS = { 'caita-image.com': 'w' };
+
+function resized(src, w) {
+  try {
+    const u = new URL(src);
+    const param = RESIZABLE_HOSTS[u.hostname];
+    if (!param) return null;
+    u.searchParams.set(param, String(w));
+    return u.href;
+  } catch { return null; }
+}
+
+/**
+ * 画像タグの共通出力。
+ * - 既定で遅延読み込み（loading="lazy"）・非同期デコード
+ * - 外部画像はリファラーを送らず、縮小版が使えるホストでは表示幅に合わせた 1x/2x を指定
+ * - 読み込みに失敗した画像は非表示にし、背後のプレースホルダーを見せる
+ * @param {object} o  { src, alt, width(表示幅px), height, className, eager }
+ */
+export function img(ctx, { src, alt = '', width, height, className = '', eager = false }) {
+  let url = ctx.url(src);
+  let srcset = '';
+  if (isExternal(src) && width) {
+    const one = resized(src, width);
+    const two = resized(src, width * 2);
+    if (one && two) { url = one; srcset = `${two} 2x`; }
+  }
+  const attrs = [
+    className && `class="${esc(className)}"`,
+    `src="${esc(url)}"`,
+    srcset && `srcset="${esc(srcset)}"`,
+    `alt="${esc(alt)}"`,
+    width && `width="${width}"`,
+    height && `height="${height}"`,
+    eager ? 'fetchpriority="high"' : 'loading="lazy"',
+    'decoding="async"',
+    isExternal(src) && 'referrerpolicy="no-referrer"',
+    `onerror="this.onerror=null;this.hidden=true"`,
+  ].filter(Boolean);
+  return `<img ${attrs.join(' ')}>`;
+}
+
 const present = (v) => v != null && v !== '' && !(Array.isArray(v) && v.length === 0);
 
 /**
@@ -31,7 +80,8 @@ export function makeCtx(data, pagePath = '') {
   return {
     data,
     pagePath,
-    url: (p = '') => prefix + p,
+    // 外部URL（https://〜）はそのまま、サイト内パスは相対パスに変換
+    url: (p = '') => (isExternal(p) ? p : prefix + p),
     abs: (p = '') => new URL(p, data.site.siteUrl).href,
   };
 }
@@ -132,11 +182,14 @@ ${siteFooter(ctx)}
 }
 
 /** 表紙。画像が未登録ならタイトル入りのプレースホルダーを表示 */
-export function cover(ctx, work, { lazy = true } = {}) {
-  if (work.cover) {
-    return `<img class="cover" src="${esc(ctx.url(work.cover))}" alt="${esc(work.coverAlt || `『${work.title}』表紙`)}"${lazy ? ' loading="lazy"' : ''}>`;
-  }
+export function cover(ctx, work, { lazy = true, width = 240 } = {}) {
   const variant = work.series === 'mermaid' ? ' cover-placeholder--mermaid' : '';
+  if (work.cover) {
+    // 読み込み中・読み込み失敗時は背後のタイトル入りプレースホルダーが見える
+    return `<div class="cover cover-frame cover-placeholder${variant}"><span aria-hidden="true">${esc(work.title)}</span>${img(ctx, {
+      src: work.cover, alt: work.coverAlt || `『${work.title}』表紙`, width, height: Math.round((width * 4) / 3), eager: !lazy,
+    })}</div>`;
+  }
   return `<div class="cover cover-placeholder${variant}" role="img" aria-label="『${esc(work.title)}』（表紙画像未登録）"><span>${esc(work.title)}</span></div>`;
 }
 
@@ -156,7 +209,7 @@ export function workCard(ctx, work, { headingLevel = 3 } = {}) {
   const href = ctx.url(workPath(work));
   const h = `h${headingLevel}`;
   return `<li class="work-card">
-  <div class="work-card__cover">${cover(ctx, work)}</div>
+  <div class="work-card__cover">${cover(ctx, work, { width: 96 })}</div>
   <div class="work-card__body">
     <${h} class="work-card__title"><a href="${href}">${esc(work.title)}</a></${h}>
     ${when(work.tagline, () => `<p class="work-card__tagline">${esc(work.tagline)}</p>`)}
@@ -203,7 +256,7 @@ export function gallery(ctx, works) {
 ${works
   .map((w) => `  <li class="gallery__item">
     <a href="${ctx.url(workPath(w))}">
-      <div class="gallery__cover">${cover(ctx, w)}</div>
+      <div class="gallery__cover">${cover(ctx, w, { width: 240 })}</div>
       <p class="gallery__title">${esc(w.title)}</p>
       ${when(w.tagline, () => `<p class="gallery__tagline">${esc(w.tagline)}</p>`)}
     </a>
@@ -215,7 +268,7 @@ ${works
 /** 投稿サイトのアイコン（site.json の platforms[].icon。未登録なら出力しない） */
 export function platformIcon(ctx, p) {
   if (!p?.icon) return '';
-  return `<img class="platform-icon" src="${esc(ctx.url(p.icon))}" alt="" width="16" height="16">`;
+  return img(ctx, { src: p.icon, width: 16, height: 16, className: 'platform-icon' });
 }
 
 const EXT_NOTE = '<span class="visually-hidden">（外部サイトが新しいタブで開きます）</span>';
@@ -255,10 +308,9 @@ ${buttons
 }
 
 function linkCard(ctx, work, p, l) {
-  const img = l.image || work?.cover;
-  const thumb = img
-    ? `<img src="${esc(ctx.url(img))}" alt="${esc(l.imageAlt || '')}" loading="lazy">`
-    : `<div class="link-card__placeholder" aria-hidden="true">${esc(p.name)}</div>`;
+  const image = l.image || work?.cover;
+  const thumb = `<div class="link-card__placeholder"><span aria-hidden="true">${esc(p.name)}</span>${when(image, () =>
+    img(ctx, { src: image, alt: l.imageAlt || '', width: 96, height: 128 }))}</div>`;
   return `  <li><a class="link-card" href="${esc(l.url)}" target="_blank" rel="noopener">
     <div class="link-card__thumb">${thumb}</div>
     <div class="link-card__body">

@@ -14,13 +14,13 @@
       "id": "caita",
       "name": "Caita",
       "display": "card",
-      "icon": "images/platforms/caita.png"
+      "icon": "https://caita.ai/favicon.ico"
     },
     {
       "id": "narou",
       "name": "小説家になろう",
       "display": "button",
-      "icon": "images/platforms/narou.png"
+      "icon": "https://static.syosetu.com/view/images/narou.ico"
     },
     {
       "id": "genseki",
@@ -31,7 +31,7 @@
       "id": "kakuyomu",
       "name": "カクヨム",
       "display": "button",
-      "icon": "images/platforms/kakuyomu.png"
+      "icon": "https://kakuyomu.jp/images/brand/favicons/app-256.png"
     }
   ],
   "about": {

@@ -235,7 +235,7 @@ export function workPage(data, work) {
 <div class="container container--narrow">
   <article class="work-detail">
     <header class="work-detail__header">
-      <div class="work-detail__cover">${cover(ctx, work, { lazy: false })}</div>
+      <div class="work-detail__cover">${cover(ctx, work, { lazy: false, width: 260 })}</div>
       <div class="work-detail__heading">
         ${when(isSeries, () => `<p class="work-detail__series">『${esc(mermaid.title)}』スピンオフ</p>`)}
         <h1 class="work-detail__title">${esc(work.title)}</h1>
