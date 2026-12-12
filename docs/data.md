@@ -100,7 +100,7 @@ URLが登録されていない投稿サイトは表示されません。Caita未
 | `headerLogo` | ヘッダー用の小さいロゴ画像（省略時は `logo`） |
 | `ogImage` | 共通OGP画像 |
 | `xAccount` | X のアカウント名（`@xxx`。設定すると `twitter:site` を出力） |
-| `platforms` | 投稿サイトの定義。配列順が表示順。`display: "card"` はリンクカード、`"button"` は控えめなボタン |
+| `platforms` | 投稿サイトの定義。配列順が表示順。`display: "card"` はリンクカード、`"button"` は控えめなボタン。`icon` にサイトのアイコン画像（`images/platforms/xxx.png`）を指定するとリンクの横に表示 |
 | `about.icon` | 作者アイコン画像 |
 | `about.bio` | 自己紹介文 |
 | `about.x` | X プロフィールURL |
