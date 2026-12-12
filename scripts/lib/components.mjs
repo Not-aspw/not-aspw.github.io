@@ -212,6 +212,12 @@ ${works
 </ul>`;
 }
 
+/** 投稿サイトのアイコン（site.json の platforms[].icon。未登録なら出力しない） */
+export function platformIcon(ctx, p) {
+  if (!p?.icon) return '';
+  return `<img class="platform-icon" src="${esc(ctx.url(p.icon))}" alt="" width="16" height="16">`;
+}
+
 const EXT_NOTE = '<span class="visually-hidden">（外部サイトが新しいタブで開きます）</span>';
 
 /** 投稿サイトへのリンク。display:"card" のサイトはリンクカード、他は控えめなボタン */
@@ -240,7 +246,7 @@ ${list.map((l) => linkCard(ctx, work, p, l)).join('\n')}
 <h2 class="section-title section-title--sub">${cards.length ? 'その他の投稿サイトで読む' : '投稿サイトで読む'}</h2>
 <ul class="platform-links">
 ${buttons
-  .flatMap(({ p, list }) => list.map((l) => `  <li><a class="platform-link" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(p.name)}${when(l.label, () => `<span class="platform-link__label">${esc(l.label)}</span>`)}<span class="ext-icon" aria-hidden="true">↗</span>${EXT_NOTE}</a></li>`))
+  .flatMap(({ p, list }) => list.map((l) => `  <li><a class="platform-link" href="${esc(l.url)}" target="_blank" rel="noopener">${platformIcon(ctx, p)}${esc(p.name)}${when(l.label, () => `<span class="platform-link__label">${esc(l.label)}</span>`)}<span class="ext-icon" aria-hidden="true">↗</span>${EXT_NOTE}</a></li>`))
   .join('\n')}
 </ul>
 </section>\n`;
@@ -256,7 +262,7 @@ function linkCard(ctx, work, p, l) {
   return `  <li><a class="link-card" href="${esc(l.url)}" target="_blank" rel="noopener">
     <div class="link-card__thumb">${thumb}</div>
     <div class="link-card__body">
-      <span class="link-card__site">${esc(p.name)}</span>
+      <span class="link-card__site">${platformIcon(ctx, p)}${esc(p.name)}</span>
       <span class="link-card__title">${esc(l.title || work?.title || '')}</span>
       ${when(l.label, () => `<span class="link-card__label">${esc(l.label)}</span>`)}
       ${when(l.note, () => `<span class="link-card__note">${esc(l.note)}</span>`)}

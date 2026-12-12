@@ -71,6 +71,7 @@ export function validate(data) {
   for (const p of site.platforms ?? []) {
     if (!p.id || !p.name) errors.push('site.json platforms: id と name は必須です');
     if (seenP.has(p.id)) errors.push(`site.json platforms: ID重複 "${p.id}"`);
+    checkImage(`site.json platforms (${p.id}) icon`, p.icon);
     seenP.add(p.id);
   }
   if (site.about) {

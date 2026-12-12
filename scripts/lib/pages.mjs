@@ -2,7 +2,7 @@
 import { workPath } from './data.mjs';
 import {
   esc, paragraphs, when, makeCtx, layout, cover, metaChips, tagList, workList,
-  groupedWorks, gallery, platformLinks, mermaidHero, shareX,
+  groupedWorks, gallery, platformLinks, platformIcon, mermaidHero, shareX,
 } from './components.mjs';
 
 const resolveIds = (data, ids) => (ids ?? []).map((id) => data.workMap.get(id)).filter(Boolean);
@@ -172,7 +172,7 @@ export function aboutPage(data) {
   const authorLinks = [];
   if (about.x) authorLinks.push({ name: 'X', url: about.x });
   for (const p of site.platforms ?? []) {
-    for (const l of about.authorPages?.[p.id] ?? []) authorLinks.push({ name: p.name, url: l.url, label: l.label });
+    for (const l of about.authorPages?.[p.id] ?? []) authorLinks.push({ name: p.name, url: l.url, label: l.label, platform: p });
   }
   const body = `<div class="container container--narrow">
   <header class="page-header">
@@ -189,7 +189,7 @@ export function aboutPage(data) {
   ${when(authorLinks.length, () => `<section class="prose-section">
     <h2 class="section-title">リンク</h2>
     <ul class="platform-links">
-${authorLinks.map((l) => `      <li><a class="platform-link" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.name)}${when(l.label, () => `<span class="platform-link__label">${esc(l.label)}</span>`)}<span class="ext-icon" aria-hidden="true">↗</span><span class="visually-hidden">（外部サイトが新しいタブで開きます）</span></a></li>`).join('\n')}
+${authorLinks.map((l) => `      <li><a class="platform-link" href="${esc(l.url)}" target="_blank" rel="noopener">${platformIcon(ctx, l.platform)}${esc(l.name)}${when(l.label, () => `<span class="platform-link__label">${esc(l.label)}</span>`)}<span class="ext-icon" aria-hidden="true">↗</span><span class="visually-hidden">（外部サイトが新しいタブで開きます）</span></a></li>`).join('\n')}
     </ul>
   </section>`)}
   <section class="prose-section">

@@ -5,20 +5,27 @@
       "title": "人魚と姫",
       "series": "mermaid",
       "category": "main",
-      "tagline": "【テスト用紹介文】ここに『人魚と姫』本編の一行紹介文が入ります。",
-      "synopsis": "【テスト用あらすじ】ここに『人魚と姫』シリーズ全体のあらすじが入ります。\n\n正式なあらすじは作者から提供され次第、差し替えます。",
-      "tags": ["テスト用タグ", "長編"],
-      "status": "連載中",
+      "synopsis": "世界を救うため、結婚を求められたフィオーレ王国の姫、サクラ。\n知らない誰かとの結婚なんて絶対に嫌！　そんな彼女に、親友の人魚ルリは「なら、わたしとケッコンすればいいんじゃない？」と提案する。\n予言を成就させるために始まった、姫と人魚の不思議な結婚生活。愛と優しさに溢れる、百合×王道ファンタジー！",
       "links": {
         "caita": [
-          { "url": "https://example.com/test/caita-chapter-1", "label": "【テスト】Caita掲載分 その1（章名未登録）" },
-          { "url": "https://example.com/test/caita-chapter-2", "label": "【テスト】Caita掲載分 その2（章名未登録）" }
+          {
+            "url": "https://caita.ai/series/01KGCSJZ1RBQDZB05VKKEB3SVZ",
+            "title": "人魚と姫【１】(一章〜四章)"
+          },
+          {
+            "url": "https://caita.ai/series/01M1B82JJM9WQ8MFK5VK8HEBX4",
+            "title": "人魚と姫【２】(五章)"
+          }
         ],
         "narou": [
-          { "url": "https://example.com/test/narou-series" }
+          {
+            "url": "https://ncode.syosetu.com/n3773kv/"
+          }
         ],
         "kakuyomu": [
-          { "url": "https://example.com/test/kakuyomu-series" }
+          {
+            "url": "https://kakuyomu.jp/works/822139842092096897"
+          }
         ]
       }
     },
@@ -29,18 +36,28 @@
       "category": "spinoff",
       "tagline": "【テスト用】一行紹介文のサンプルです。三十〜五十文字程度を想定しています。",
       "synopsis": "【テスト用あらすじ】詳細ページにのみ表示される正式なあらすじのサンプルです。\n\n段落は空行で区切ります。",
-      "tags": ["テスト", "短編"],
+      "tags": [
+        "テスト",
+        "短編"
+      ],
       "length": "短編",
       "status": "完結",
       "links": {
         "caita": [
-          { "url": "https://example.com/test/spinoff-a" }
+          {
+            "url": "https://example.com/test/spinoff-a"
+          }
         ],
         "narou": [
-          { "url": "https://example.com/test/spinoff-a-narou" }
+          {
+            "url": "https://example.com/test/spinoff-a-narou"
+          }
         ]
       },
-      "related": ["test-spinoff-02", "test-spinoff-03"],
+      "related": [
+        "test-spinoff-02",
+        "test-spinoff-03"
+      ],
       "readingGuide": "【テスト】本編◯章まで読了後の閲覧を推奨します。",
       "readableWithoutMain": true,
       "spoilerWarning": "【テスト】本編◯章までのネタバレを含みます。"
@@ -51,11 +68,15 @@
       "series": "mermaid",
       "category": "spinoff",
       "tagline": "【テスト用】Caita以外の投稿サイトのみに掲載されている場合の表示確認用です。",
-      "tags": ["テスト"],
+      "tags": [
+        "テスト"
+      ],
       "length": "中編",
       "links": {
         "kakuyomu": [
-          { "url": "https://example.com/test/spinoff-b-kakuyomu" }
+          {
+            "url": "https://example.com/test/spinoff-b-kakuyomu"
+          }
         ]
       },
       "readableWithoutMain": false
@@ -73,12 +94,22 @@
       "series": "mermaid",
       "category": "spinoff",
       "tagline": "【テスト用】1作品に複数のCaitaリンクカードを登録した場合の表示確認用です。",
-      "tags": ["テスト", "連作"],
+      "tags": [
+        "テスト",
+        "連作"
+      ],
       "status": "連載中",
       "links": {
         "caita": [
-          { "url": "https://example.com/test/spinoff-d-1", "label": "【テスト】前編" },
-          { "url": "https://example.com/test/spinoff-d-2", "label": "【テスト】後編", "note": "【テスト】補足情報の表示例" }
+          {
+            "url": "https://example.com/test/spinoff-d-1",
+            "label": "【テスト】前編"
+          },
+          {
+            "url": "https://example.com/test/spinoff-d-2",
+            "label": "【テスト】後編",
+            "note": "【テスト】補足情報の表示例"
+          }
         ]
       }
     },
@@ -88,33 +119,49 @@
       "category": "other",
       "tagline": "【テスト用】『人魚と姫』と関係のない独立作品の表示確認用です。",
       "synopsis": "【テスト用あらすじ】独立作品のあらすじサンプルです。",
-      "tags": ["テスト", "短編"],
+      "tags": [
+        "テスト",
+        "短編"
+      ],
       "length": "短編",
       "status": "完結",
       "links": {
         "caita": [
-          { "url": "https://example.com/test/other-a" }
+          {
+            "url": "https://example.com/test/other-a"
+          }
         ],
         "genseki": [
-          { "url": "https://example.com/test/other-a-genseki" }
+          {
+            "url": "https://example.com/test/other-a-genseki"
+          }
         ]
       },
-      "related": ["test-other-02"]
+      "related": [
+        "test-other-02"
+      ]
     },
     {
       "id": "test-other-02",
       "title": "【テスト】その他の小説B",
       "category": "other",
       "tagline": "【テスト用】二作品目の表示確認用です。",
-      "tags": ["テスト", "中編"],
+      "tags": [
+        "テスト",
+        "中編"
+      ],
       "length": "中編",
       "status": "連載中",
       "links": {
         "narou": [
-          { "url": "https://example.com/test/other-b-narou" }
+          {
+            "url": "https://example.com/test/other-b-narou"
+          }
         ],
         "kakuyomu": [
-          { "url": "https://example.com/test/other-b-kakuyomu" }
+          {
+            "url": "https://example.com/test/other-b-kakuyomu"
+          }
         ]
       }
     }
