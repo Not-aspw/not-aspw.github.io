@@ -6,10 +6,14 @@
 - `main` 以外のブランチ・プルリクエストでは検証とビルドのみ実行します（公開しません）。データにエラーがあると Actions が失敗するので、push 後に Actions の結果を確認してください。
 - 公開URLは `actions/configure-pages` から取得して `SITE_URL` としてビルドに渡すため、OGP の絶対URLは常に実際の公開URLになります。
 
-## 初回設定（実施済み）
+## 初回設定（作者が一度だけ行う）
 
-リポジトリの **Settings → Pages → Build and deployment → Source** を **GitHub Actions** にします。
-この設定は 2026-12 の基盤構築時に API で設定済みです。もし公開されない場合は、上記の設定を確認してください。
+1. https://github.com/zonarouzo/zonarouzo.github.io/settings/pages を開く
+2. **Build and deployment → Source** で **GitHub Actions** を選ぶ（保存は自動）
+3. Actions タブ → 「Build and deploy」→ 「Run workflow」（ブランチ: main）で再実行する
+
+この設定がないと、Actions の build ジョブが `Get Pages site failed` で失敗します。
+（Claude Code の作業環境からは Pages 設定APIにアクセスできないため、この操作は作者側で行います。）
 
 ## 公開URL
 
