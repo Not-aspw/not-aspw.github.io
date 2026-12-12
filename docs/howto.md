@@ -76,7 +76,11 @@ HTMLを直接編集する必要はありません。
 5. 外部サイト（Caita等）から画像を自動取得・直リンクしない。
 
 その他の画像:
-- サイトロゴ: `static/images/site/` に置き `site.json` の `logo`
+- サイトロゴ（現在は作者提供の正式ロゴ）
+  - 原本: `design/logo/zovel-logo-horizontal.png`（横長・メイン）、`design/logo/zovel-logo-square.png`（正方形）。`design/` は公開されない
+  - 横長ロゴ → `static/images/site/logo.webp`（幅1400px、トップページ用）、`logo-header.webp`（幅480px、ヘッダー用）。`site.json` の `logo` / `headerLogo` で指定
+  - 正方形ロゴ → `static/favicon.png`（48px）、`static/images/site/icon-192.png`（192px）、`static/apple-touch-icon.png`（180px・白背景）、`static/images/site/logo-square.png`（512px）
+  - ロゴを差し替えるときは、原本を置き換えたうえで上記サイズを作り直す（透過を保つため PNG / WebP を使う）
 - 作者アイコン: `static/images/site/` に置き `site.json` の `about.icon`
 - 『人魚と姫』ロゴ・メインビジュアル: `static/images/mermaid/` に置き `mermaid.json` の `logo` / `mainVisual`
   - メインビジュアルは横長（16:9〜2:1程度、幅 2000px 前後）を推奨。
@@ -89,7 +93,7 @@ HTMLを直接編集する必要はありません。
   - 人魚と姫の各ページ: `mermaid.json` の `ogImage` → `site.json` の `ogImage`
   - その他: `site.json` の `ogImage`
 - OGP画像は 1200×630 の PNG/JPEG を推奨（X は SVG 非対応）。`static/images/ogp/` に置く。
-- 現在の `static/images/ogp/default.png` は仮素材。正式素材が届いたら差し替える。
+- 現在の `static/images/ogp/default.jpg` は、横長ロゴを生成り色の背景に配置した共通画像。専用のOGP画像が提供されたら差し替える。
 - description は作品の `description` → `tagline` の順で使用。
 - Xアカウントが決まったら `site.json` の `xAccount` に `@アカウント名` を設定。
 - 変更後、X 側のキャッシュ反映には時間がかかる場合がある。

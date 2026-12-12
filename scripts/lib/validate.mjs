@@ -64,6 +64,7 @@ export function validate(data) {
   for (const k of ['siteName', 'authorName']) if (!site[k]) errors.push(`site.json: ${k} は必須です`);
   try { new URL(site.siteUrl); } catch { errors.push(`site.json: siteUrl が不正です`); }
   checkImage('site.json logo', site.logo);
+  checkImage('site.json headerLogo', site.headerLogo);
   checkImage('site.json ogImage', site.ogImage);
   if (!site.ogImage) warnings.push('site.json: 共通OGP画像 (ogImage) が未設定です');
   const seenP = new Set();

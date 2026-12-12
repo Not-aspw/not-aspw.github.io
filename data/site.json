@@ -4,9 +4,10 @@
   "authorName": "ぞ",
   "description": "作家「ぞ」の小説作品を紹介するサイトです。各作品は小説投稿サイトでお読みいただけます。",
   "intro": "ZOvel（ZO＋Novel）は、作家「ぞ」の小説作品を紹介するサイトです。\n作品本文は各小説投稿サイトで公開しています。気になる作品があれば、ぜひ投稿サイトでお読みください。",
-  "logo": null,
+  "logo": "images/site/logo.webp",
+  "headerLogo": "images/site/logo-header.webp",
   "logoAlt": "ZOvel",
-  "ogImage": "images/ogp/default.png",
+  "ogImage": "images/ogp/default.jpg",
   "xAccount": null,
   "platforms": [
     { "id": "caita", "name": "Caita", "display": "card" },

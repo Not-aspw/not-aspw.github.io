@@ -13,7 +13,7 @@ export function homePage(data) {
   const main = data.workMap.get(mermaid.mainWorkId);
   const featured = resolveIds(data, lay.featured);
   const logo = site.logo
-    ? `<img src="${esc(ctx.url(site.logo))}" alt="${esc(site.logoAlt || site.siteName)}">`
+    ? `<img src="${esc(ctx.url(site.logo))}" alt="${esc(site.logoAlt || site.siteName)}" width="1400" height="467">`
     : `<span class="home-logo__text">${esc(site.siteName)}</span>`;
   const seriesLogo = mermaid.logo
     ? `<img class="series-logo" src="${esc(ctx.url(mermaid.logo))}" alt="${esc(mermaid.logoAlt || mermaid.title)}">`

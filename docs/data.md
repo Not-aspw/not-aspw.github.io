@@ -96,7 +96,8 @@ URLが登録されていない投稿サイトは表示されません。Caita未
 | `siteUrl` | 公開URL（ローカルビルド時のOGP用。Actions では実際の公開URLで上書き） |
 | `description` | サイトの説明（OGP/検索用の既定値） |
 | `intro` | トップ・Aboutのサイト紹介文 |
-| `logo` / `logoAlt` | サイトロゴ画像（null の間は文字ロゴ） |
+| `logo` / `logoAlt` | サイトロゴ画像（トップページに大きく表示。null の間は文字ロゴ） |
+| `headerLogo` | ヘッダー用の小さいロゴ画像（省略時は `logo`） |
 | `ogImage` | 共通OGP画像 |
 | `xAccount` | X のアカウント名（`@xxx`。設定すると `twitter:site` を出力） |
 | `platforms` | 投稿サイトの定義。配列順が表示順。`display: "card"` はリンクカード、`"button"` は控えめなボタン |

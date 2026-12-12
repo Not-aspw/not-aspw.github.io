@@ -58,8 +58,9 @@ function navAttrs(ctx, path, key, section) {
 
 export function siteHeader(ctx, section) {
   const { site } = ctx.data;
-  const logo = site.logo
-    ? `<img src="${esc(ctx.url(site.logo))}" alt="${esc(site.logoAlt || site.siteName)}">`
+  const headerLogo = site.headerLogo || site.logo;
+  const logo = headerLogo
+    ? `<img src="${esc(ctx.url(headerLogo))}" alt="${esc(site.logoAlt || site.siteName)}" width="480" height="160">`
     : `<span class="site-logo__text">${esc(site.siteName)}</span>`;
   return `<header class="site-header">
   <div class="site-header__inner">
@@ -113,7 +114,9 @@ ${noindex ? '<meta name="robots" content="noindex">\n' : `<link rel="canonical" 
 ${site.xAccount ? `<meta name="twitter:site" content="${esc(site.xAccount)}">\n` : ''}<meta name="twitter:title" content="${esc(fullTitle)}">
 <meta name="twitter:description" content="${esc(desc)}">
 <meta name="twitter:image" content="${esc(image)}">
-<link rel="icon" href="${ctx.url('favicon.svg')}" type="image/svg+xml">
+<link rel="icon" href="${ctx.url('favicon.png')}" sizes="48x48" type="image/png">
+<link rel="icon" href="${ctx.url('images/site/icon-192.png')}" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="${ctx.url('apple-touch-icon.png')}">
 <link rel="stylesheet" href="${ctx.url('assets/css/style.css')}">
 </head>
 <body>
