@@ -73,7 +73,22 @@ HTMLを直接編集する必要はありません。
 2. `works.json` の作品に `"cover": "images/covers/{作品ID}.jpg"` を追加。
 3. Caitaリンクカード専用の画像は `static/images/cards/` に置き、リンクの `image` に指定（省略時は表紙を使用）。
 4. 差し替えは同じファイル名で上書きするだけでよい。
-5. 外部サイト（Caita等）から画像を自動取得・直リンクしない。
+5. 外部サイト（Caita等）の画像をビルド時に自動取得したり、直リンクしたりしない。
+
+### Caita等の掲載ページからサムネイルを取得する場合（作者の指示があるときのみ）
+
+作者自身の作品の掲載ページにある画像（og:image）は、作者の指示があれば作業時に1回だけ取得して使ってよい。
+1. 掲載ページのHTMLから `<meta property="og:image">` のURLを確認する（Caita の画像は `caita-image.com` にある）
+2. 画像をダウンロードし、内容を確認する（成人向け表現・第三者の素材がないこと）
+3. 幅480px程度のJPEGに縮小し、`static/images/cards/`（または `covers/`）に保存する
+4. リンクの `image`（表紙なら作品の `cover`）に指定する
+- 作業環境のネットワークで該当サイトが許可されている必要がある（現在の環境「zonarouzo.github.io」では caita.ai / caita-image.com / ncode.syosetu.com / static.syosetu.com / kakuyomu.jp を許可済み）。
+
+### 投稿サイトのアイコン（favicon）
+
+- `static/images/platforms/{投稿サイトID}.png`（64×64のPNG）に置き、`site.json` の `platforms[].icon` に指定する。
+- 現在登録済み: Caita（caita.ai/favicon.ico）、小説家になろう（static.syosetu.com の narou.ico）、カクヨム（kakuyomu.jp の app-256.png）。
+- 原石航路は掲載作品ができた時点で同様に取得・登録する。
 
 その他の画像:
 - サイトロゴ（現在は作者提供の正式ロゴ）

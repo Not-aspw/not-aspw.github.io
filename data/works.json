@@ -10,11 +10,15 @@
         "caita": [
           {
             "url": "https://caita.ai/series/01KGCSJZ1RBQDZB05VKKEB3SVZ",
-            "title": "人魚と姫【１】(一章〜四章)"
+            "title": "人魚と姫【１】(一章〜四章)",
+            "image": "images/cards/mermaid-caita-1.jpg",
+            "imageAlt": "『人魚と姫【１】』表紙"
           },
           {
             "url": "https://caita.ai/series/01M1B82JJM9WQ8MFK5VK8HEBX4",
-            "title": "人魚と姫【２】(五章)"
+            "title": "人魚と姫【２】(五章)",
+            "image": "images/cards/mermaid-caita-2.jpg",
+            "imageAlt": "『人魚と姫【２】』表紙"
           }
         ],
         "narou": [

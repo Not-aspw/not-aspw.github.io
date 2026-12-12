@@ -10,10 +10,29 @@
   "ogImage": "images/ogp/default.jpg",
   "xAccount": null,
   "platforms": [
-    { "id": "caita", "name": "Caita", "display": "card" },
-    { "id": "narou", "name": "小説家になろう", "display": "button" },
-    { "id": "genseki", "name": "原石航路", "display": "button" },
-    { "id": "kakuyomu", "name": "カクヨム", "display": "button" }
+    {
+      "id": "caita",
+      "name": "Caita",
+      "display": "card",
+      "icon": "images/platforms/caita.png"
+    },
+    {
+      "id": "narou",
+      "name": "小説家になろう",
+      "display": "button",
+      "icon": "images/platforms/narou.png"
+    },
+    {
+      "id": "genseki",
+      "name": "原石航路",
+      "display": "button"
+    },
+    {
+      "id": "kakuyomu",
+      "name": "カクヨム",
+      "display": "button",
+      "icon": "images/platforms/kakuyomu.png"
+    }
   ],
   "about": {
     "icon": null,
