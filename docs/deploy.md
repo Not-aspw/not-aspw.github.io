@@ -12,7 +12,13 @@
 2. **Build and deployment → Source** で **GitHub Actions** を選ぶ（保存は自動）
 3. Actions タブ → 「Build and deploy」→ 「Run workflow」（ブランチ: main）で再実行する
 
-この設定がないと、Actions の build ジョブが `Get Pages site failed` で失敗します。
+4. https://github.com/zonarouzo/zonarouzo.github.io/settings/environments → **github-pages** →
+   **Deployment branches and tags** に `main` が許可されていることを確認する（別ブランチのみ許可されている場合は `main` を追加）
+
+よくあるエラー:
+- build ジョブが `Get Pages site failed` → Source が GitHub Actions になっていない
+- deploy ジョブが `Branch "main" is not allowed to deploy to github-pages due to environment protection rules` → 手順4の設定
+- トップページに README.md が表示される → Source が「Deploy from a branch」になっている（手順2）
 （Claude Code の作業環境からは Pages 設定APIにアクセスできないため、この操作は作者側で行います。）
 
 ## 公開URL
