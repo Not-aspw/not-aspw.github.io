@@ -1,0 +1,102 @@
+# 更新手順
+
+すべての更新は `data/` の編集 → `npm run build`（エラー0件を確認）→ 表示確認 → main へ反映、の流れです。
+HTMLを直接編集する必要はありません。
+
+## 新規作品の追加
+
+1. `data/works.json` の `works` 配列に作品を追加する。
+   ```json
+   {
+     "id": "kitchen-of-fiore",
+     "title": "作品タイトル",
+     "series": "mermaid",
+     "category": "spinoff",
+     "tagline": "一行紹介文",
+     "tags": ["短編"],
+     "length": "短編",
+     "status": "完結",
+     "links": { "caita": [ { "url": "https://..." } ] }
+   }
+   ```
+   - `id` はタイトルと無関係な、変更しない英数字のIDにする（例: 作品の通称、`spinoff-012` などの連番）。
+   - その他の小説は `"category": "other"` とし、`series` は書かない。
+   - 不明な項目は書かない（空文字や「未設定」を入れない）。
+2. `data/layout.json` の掲載先（`spinoffGroups` / `otherNovelGroups` のいずれかのグループの `works`、必要なら `featured`）に作品IDを**作者が指定した位置に**追加する。指定がなければ作者に確認する。
+3. 表紙があれば `static/images/covers/` に置き、`cover` に指定する（後述）。
+4. `npm run build` → 警告「どのグループにも掲載されていません」が出ていないか確認。
+
+## 既存作品の変更
+
+- `data/works.json` の該当作品を編集する。タイトルを変えても `id` は変えない（URL・掲載順・関連作品の参照が維持される）。
+- 作者から提供された文章は、そのまま反映する（改変しない）。
+- 作品を非掲載にする場合は、`layout.json` から外すだけでは詳細ページが残るため、作者の意向を確認のうえ `works.json` から削除し、他作品の `related` からも削除する（検証で参照切れが検出される）。
+
+## 掲載順の変更
+
+- おすすめ作品: `layout.json` の `featured` の順を入れ替える。
+- グループ内の作品: 該当グループの `works` の順を入れ替える。
+- グループの順: `spinoffGroups` / `otherNovelGroups` 内のグループの順を入れ替える。
+- Caitaの章の順: 本編作品の `links.caita` の順を入れ替える。
+- 関連作品: 作品の `related` の順を入れ替える。
+
+## グループの作成・変更
+
+`layout.json` の `spinoffGroups`（または `otherNovelGroups`）にオブジェクトを追加する。
+
+```json
+{ "id": "prequel", "title": "本編の前日譚", "description": "任意の説明文", "works": ["作品ID", "作品ID"] }
+```
+
+- `id` は英数字・ハイフンで一意に（ページ内リンク `#prequel` になる）。
+- 同じ作品を複数グループに入れてよい（作品情報は works.json の1件を参照するだけ）。
+- グループ名を変えても `id` は変えなくてよい。
+- その他の小説でグループ分けが不要なら、`title` のないグループを1つだけ置く。
+
+## 投稿サイトへのリンク追加
+
+- 作品の `links` に投稿サイトIDをキーとして追加する（`caita` / `narou` / `genseki` / `kakuyomu`）。
+- 1サイトに複数URLを登録する場合は配列に追加する（配列順に表示）。
+- Caitaで本編の新しい章が公開されたら、本編作品（`mermaid-main`）の `links.caita` の末尾に追加する。
+  ```json
+  { "url": "https://...", "label": "第3章 ○○", "image": "images/cards/mermaid-ch3.jpg" }
+  ```
+- **新しい投稿サイトを追加**する場合は `data/site.json` の `platforms` に `{ "id": "newsite", "name": "サイト名", "display": "button" }` を追加する（配列順が表示順）。
+- 作者ページへのリンクは `site.json` の `about.authorPages` に同じ形式で登録する。
+- R18サイト（ムーンライトノベルズ等）へのリンクは登録不可（検証でエラーになる）。
+
+## 表紙画像の追加・変更
+
+1. 作者から提供された画像を `static/images/covers/{作品ID}.jpg` などの名前で置く。
+   - 推奨: JPEG または WebP、長辺 1200px 程度、300KB 前後まで。
+   - 表示枠の縦横比は CSS 変数 `--cover-aspect`（現在 3 / 4）。表紙の比率が決まったら合わせて変更する。
+2. `works.json` の作品に `"cover": "images/covers/{作品ID}.jpg"` を追加。
+3. Caitaリンクカード専用の画像は `static/images/cards/` に置き、リンクの `image` に指定（省略時は表紙を使用）。
+4. 差し替えは同じファイル名で上書きするだけでよい。
+5. 外部サイト（Caita等）から画像を自動取得・直リンクしない。
+
+その他の画像:
+- サイトロゴ: `static/images/site/` に置き `site.json` の `logo`
+- 作者アイコン: `static/images/site/` に置き `site.json` の `about.icon`
+- 『人魚と姫』ロゴ・メインビジュアル: `static/images/mermaid/` に置き `mermaid.json` の `logo` / `mainVisual`
+  - メインビジュアルは横長（16:9〜2:1程度、幅 2000px 前後）を推奨。
+
+## OGP（SNS共有）の管理
+
+- 各ページの `og:title` / `og:description` / `og:image` / `og:url` / X カード（`summary_large_image`）はビルド時に自動出力される。
+- og:image の優先順位
+  - 作品詳細: 作品の `ogImage` → `cover` → `site.json` の `ogImage`
+  - 人魚と姫の各ページ: `mermaid.json` の `ogImage` → `site.json` の `ogImage`
+  - その他: `site.json` の `ogImage`
+- OGP画像は 1200×630 の PNG/JPEG を推奨（X は SVG 非対応）。`static/images/ogp/` に置く。
+- 現在の `static/images/ogp/default.png` は仮素材。正式素材が届いたら差し替える。
+- description は作品の `description` → `tagline` の順で使用。
+- Xアカウントが決まったら `site.json` の `xAccount` に `@アカウント名` を設定。
+- 変更後、X 側のキャッシュ反映には時間がかかる場合がある。
+
+## 動作確認
+
+```bash
+npm run build && npm run preview     # http://localhost:8000/
+```
+PC幅とスマートフォン幅（375〜390px程度）の両方で確認する。

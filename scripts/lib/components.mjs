@@ -1,0 +1,303 @@
+// 共通部品（ヘッダー・フッター・作品カード・リンクカードなど）
+// すべてのページはここの部品を組み合わせて生成する。
+import { workPath } from './data.mjs';
+
+/** HTMLエスケープ */
+export const esc = (s) =>
+  String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+/** 複数行テキスト → 段落（空行で段落、単独改行で <br>） */
+export const paragraphs = (text) =>
+  String(text ?? '')
+    .trim()
+    .split(/\n\s*\n/)
+    .filter(Boolean)
+    .map((p) => `<p>${esc(p).replace(/\n/g, '<br>')}</p>`)
+    .join('\n');
+
+/** 値がある時だけ描画するためのヘルパー */
+export const when = (cond, fn) => (cond ? fn() : '');
+
+const present = (v) => v != null && v !== '' && !(Array.isArray(v) && v.length === 0);
+
+/**
+ * ページごとの描画コンテキスト。
+ * サイト内リンクはすべて相対パスで出力するため、
+ * ユーザーサイト（/）でもリポジトリ名付きURL（/repo/）でも動作する。
+ */
+export function makeCtx(data, pagePath = '') {
+  const depth = pagePath.split('/').filter(Boolean).length;
+  const prefix = depth ? '../'.repeat(depth) : './';
+  return {
+    data,
+    pagePath,
+    url: (p = '') => prefix + p,
+    abs: (p = '') => new URL(p, data.site.siteUrl).href,
+  };
+}
+
+const NAV = [
+  { key: 'home', label: 'トップ', path: '' },
+  { key: 'mermaid', label: '人魚と姫', path: 'mermaid/' },
+  { key: 'novels', label: 'その他の小説', path: 'novels/' },
+  { key: 'about', label: 'About', path: 'about/' },
+];
+
+const SUB_NAV = [
+  { key: 'main', label: '本編', path: 'mermaid/' },
+  { key: 'spinoffs', label: 'スピンオフ', path: 'mermaid/spinoffs/' },
+  { key: 'timeline', label: '年表', path: 'mermaid/timeline/', note: '後日公開' },
+];
+
+/** <a> の aria-current / is-active 属性 */
+function navAttrs(ctx, path, key, section) {
+  if (ctx.pagePath === path) return ' aria-current="page" class="is-active"';
+  if (key === section) return ' class="is-active"';
+  return '';
+}
+
+export function siteHeader(ctx, section) {
+  const { site } = ctx.data;
+  const logo = site.logo
+    ? `<img src="${esc(ctx.url(site.logo))}" alt="${esc(site.logoAlt || site.siteName)}">`
+    : `<span class="site-logo__text">${esc(site.siteName)}</span>`;
+  return `<header class="site-header">
+  <div class="site-header__inner">
+    <a class="site-logo" href="${ctx.url('')}">${logo}</a>
+    <nav class="main-nav" aria-label="メインナビゲーション">
+      <ul>
+${NAV.map((n) => `        <li><a href="${ctx.url(n.path)}"${navAttrs(ctx, n.path, n.key, section)}>${esc(n.label)}</a></li>`).join('\n')}
+      </ul>
+    </nav>
+  </div>
+</header>`;
+}
+
+export function siteFooter(ctx) {
+  const { site } = ctx.data;
+  return `<footer class="site-footer">
+  <div class="site-footer__inner">
+    <nav aria-label="フッターナビゲーション">
+      <ul class="footer-nav">
+${NAV.map((n) => `        <li><a href="${ctx.url(n.path)}">${esc(n.label)}</a></li>`).join('\n')}
+      </ul>
+    </nav>
+    <p class="site-footer__note">作品本文は各小説投稿サイトで公開しています。</p>
+    <p class="site-footer__copy"><small>&copy; ${esc(site.authorName)} / ${esc(site.siteName)}</small></p>
+  </div>
+</footer>`;
+}
+
+/** ページ全体のHTML（head の OGP タグは静的に出力する） */
+export function layout(ctx, { title, description, ogImage, ogType = 'website', section, mainClass = '', body, noindex = false, baseHref }) {
+  const { site } = ctx.data;
+  const fullTitle = title ? `${title} | ${site.siteName}` : site.siteName;
+  const desc = description || site.description || '';
+  const image = ctx.abs(ogImage || site.ogImage || '');
+  const pageUrl = ctx.abs(ctx.pagePath);
+  return `<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+${baseHref ? `<base href="${esc(baseHref)}">\n` : ''}<title>${esc(fullTitle)}</title>
+<meta name="description" content="${esc(desc)}">
+${noindex ? '<meta name="robots" content="noindex">\n' : `<link rel="canonical" href="${esc(pageUrl)}">\n`}<meta property="og:site_name" content="${esc(site.siteName)}">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:type" content="${esc(ogType)}">
+<meta property="og:title" content="${esc(fullTitle)}">
+<meta property="og:description" content="${esc(desc)}">
+<meta property="og:url" content="${esc(pageUrl)}">
+<meta property="og:image" content="${esc(image)}">
+<meta name="twitter:card" content="summary_large_image">
+${site.xAccount ? `<meta name="twitter:site" content="${esc(site.xAccount)}">\n` : ''}<meta name="twitter:title" content="${esc(fullTitle)}">
+<meta name="twitter:description" content="${esc(desc)}">
+<meta name="twitter:image" content="${esc(image)}">
+<link rel="icon" href="${ctx.url('favicon.svg')}" type="image/svg+xml">
+<link rel="stylesheet" href="${ctx.url('assets/css/style.css')}">
+</head>
+<body>
+<a class="skip-link" href="#main">本文へ移動</a>
+${siteHeader(ctx, section)}
+<main id="main" class="${esc(mainClass)}">
+${body}
+</main>
+${siteFooter(ctx)}
+</body>
+</html>
+`;
+}
+
+/** 表紙。画像が未登録ならタイトル入りのプレースホルダーを表示 */
+export function cover(ctx, work, { lazy = true } = {}) {
+  if (work.cover) {
+    return `<img class="cover" src="${esc(ctx.url(work.cover))}" alt="${esc(work.coverAlt || `『${work.title}』表紙`)}"${lazy ? ' loading="lazy"' : ''}>`;
+  }
+  const variant = work.series === 'mermaid' ? ' cover-placeholder--mermaid' : '';
+  return `<div class="cover cover-placeholder${variant}" role="img" aria-label="『${esc(work.title)}』（表紙画像未登録）"><span>${esc(work.title)}</span></div>`;
+}
+
+export function metaChips(work) {
+  const chips = [work.length, work.status].filter(present);
+  if (!chips.length) return '';
+  return `<ul class="meta-chips">${chips.map((c) => `<li>${esc(c)}</li>`).join('')}</ul>`;
+}
+
+export function tagList(work) {
+  if (!present(work.tags)) return '';
+  return `<ul class="tags" aria-label="タグ">${work.tags.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>`;
+}
+
+/** リスト形式の作品カード（スピンオフ・その他の小説・関連作品で共通） */
+export function workCard(ctx, work, { headingLevel = 3 } = {}) {
+  const href = ctx.url(workPath(work));
+  const h = `h${headingLevel}`;
+  return `<li class="work-card">
+  <div class="work-card__cover">${cover(ctx, work)}</div>
+  <div class="work-card__body">
+    <${h} class="work-card__title"><a href="${href}">${esc(work.title)}</a></${h}>
+    ${when(work.tagline, () => `<p class="work-card__tagline">${esc(work.tagline)}</p>`)}
+    ${metaChips(work)}
+    ${tagList(work)}
+  </div>
+</li>`;
+}
+
+export function workList(ctx, works, opts) {
+  if (!works.length) return '';
+  return `<ul class="work-list">\n${works.map((w) => workCard(ctx, w, opts)).join('\n')}\n</ul>`;
+}
+
+/** グループ分けされた作品一覧。title のないグループは見出しなしで表示 */
+export function groupedWorks(ctx, groups, { toc = false } = {}) {
+  const { workMap } = ctx.data;
+  const resolved = groups
+    .map((g) => ({ ...g, items: (g.works ?? []).map((id) => workMap.get(id)).filter(Boolean) }))
+    .filter((g) => g.items.length);
+  const titled = resolved.filter((g) => g.title);
+  const tocHtml = toc && titled.length
+    ? `<nav class="group-toc" aria-label="グループ目次">
+  <p class="group-toc__label">目次</p>
+  <ul>
+${titled.map((g) => `    <li><a href="#${esc(g.id)}">${esc(g.title)}<span class="group-toc__count">${g.items.length}</span></a></li>`).join('\n')}
+  </ul>
+</nav>`
+    : '';
+  const body = resolved
+    .map((g) => `<section class="work-group"${g.title ? ` id="${esc(g.id)}" aria-labelledby="${esc(g.id)}-title"` : ''}>
+${when(g.title, () => `<h2 class="work-group__title" id="${esc(g.id)}-title">${esc(g.title)}</h2>`)}
+${when(g.description, () => `<p class="work-group__desc">${esc(g.description)}</p>`)}
+${workList(ctx, g.items, { headingLevel: g.title ? 3 : 2 })}
+</section>`)
+    .join('\n');
+  return tocHtml + '\n' + (body || '<p class="empty-note">現在掲載している作品はありません。</p>');
+}
+
+/** トップページ用のギャラリー（表紙中心） */
+export function gallery(ctx, works) {
+  if (!works.length) return '';
+  return `<ul class="gallery">
+${works
+  .map((w) => `  <li class="gallery__item">
+    <a href="${ctx.url(workPath(w))}">
+      <div class="gallery__cover">${cover(ctx, w)}</div>
+      <p class="gallery__title">${esc(w.title)}</p>
+      ${when(w.tagline, () => `<p class="gallery__tagline">${esc(w.tagline)}</p>`)}
+    </a>
+  </li>`)
+  .join('\n')}
+</ul>`;
+}
+
+const EXT_NOTE = '<span class="visually-hidden">（外部サイトが新しいタブで開きます）</span>';
+
+/** 投稿サイトへのリンク。display:"card" のサイトはリンクカード、他は控えめなボタン */
+export function platformLinks(ctx, work, links, { cardHeading = true } = {}) {
+  const { site } = ctx.data;
+  if (!links) return '';
+  const cards = [];
+  const buttons = [];
+  for (const p of site.platforms ?? []) {
+    const list = links[p.id];
+    if (!Array.isArray(list) || !list.length) continue;
+    if (p.display === 'card') cards.push({ p, list });
+    else buttons.push({ p, list });
+  }
+  let html = '';
+  for (const { p, list } of cards) {
+    html += `<section class="read-section">
+${when(cardHeading, () => `<h2 class="section-title">${esc(p.name)}で読む</h2>`)}
+<ul class="link-cards">
+${list.map((l) => linkCard(ctx, work, p, l)).join('\n')}
+</ul>
+</section>\n`;
+  }
+  if (buttons.length) {
+    html += `<section class="read-section read-section--sub">
+<h2 class="section-title section-title--sub">${cards.length ? 'その他の投稿サイトで読む' : '投稿サイトで読む'}</h2>
+<ul class="platform-links">
+${buttons
+  .flatMap(({ p, list }) => list.map((l) => `  <li><a class="platform-link" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(p.name)}${when(l.label, () => `<span class="platform-link__label">${esc(l.label)}</span>`)}<span class="ext-icon" aria-hidden="true">↗</span>${EXT_NOTE}</a></li>`))
+  .join('\n')}
+</ul>
+</section>\n`;
+  }
+  return html;
+}
+
+function linkCard(ctx, work, p, l) {
+  const img = l.image || work?.cover;
+  const thumb = img
+    ? `<img src="${esc(ctx.url(img))}" alt="${esc(l.imageAlt || '')}" loading="lazy">`
+    : `<div class="link-card__placeholder" aria-hidden="true">${esc(p.name)}</div>`;
+  return `  <li><a class="link-card" href="${esc(l.url)}" target="_blank" rel="noopener">
+    <div class="link-card__thumb">${thumb}</div>
+    <div class="link-card__body">
+      <span class="link-card__site">${esc(p.name)}</span>
+      <span class="link-card__title">${esc(l.title || work?.title || '')}</span>
+      ${when(l.label, () => `<span class="link-card__label">${esc(l.label)}</span>`)}
+      ${when(l.note, () => `<span class="link-card__note">${esc(l.note)}</span>`)}
+      <span class="link-card__cta">${esc(p.name)}で読む<span class="ext-icon" aria-hidden="true">↗</span>${EXT_NOTE}</span>
+    </div>
+  </a></li>`;
+}
+
+/** 『人魚と姫』シリーズ共通ヘッダー（大：本編／小：スピンオフ・年表・スピンオフ詳細） */
+export function mermaidHero(ctx, { large = false, current, headingIsTitle = false }) {
+  const { mermaid } = ctx.data;
+  const logo = mermaid.logo
+    ? `<img class="series-logo" src="${esc(ctx.url(mermaid.logo))}" alt="${esc(mermaid.logoAlt || mermaid.title)}">`
+    : `<span class="series-logo-text">${esc(mermaid.title)}</span>`;
+  const visual = mermaid.mainVisual
+    ? `<img src="${esc(ctx.url(mermaid.mainVisual))}" alt="${esc(mermaid.mainVisualAlt || '')}"${large ? '' : ' loading="lazy"'}>`
+    : '';
+  const titleEl = headingIsTitle
+    ? `<h1 class="series-hero__title">${logo}</h1>`
+    : `<p class="series-hero__title"><a href="${ctx.url('mermaid/')}">${logo}</a></p>`;
+  return `<div class="series-hero ${large ? 'series-hero--large' : 'series-hero--compact'}">
+  <div class="series-hero__visual${visual ? '' : ' series-hero__visual--placeholder'}">${visual}</div>
+  <div class="series-hero__caption">
+    ${titleEl}
+    ${when(large && mermaid.catchcopy, () => `<p class="series-hero__catch">${esc(mermaid.catchcopy)}</p>`)}
+  </div>
+</div>
+<nav class="sub-nav" aria-label="『${esc(mermaid.title)}』メニュー">
+  <ul>
+${SUB_NAV.map((n) => {
+  const isCurrent = ctx.pagePath === n.path;
+  const attrs = isCurrent ? ' aria-current="page" class="is-active"' : n.key === current ? ' class="is-active"' : '';
+  return `    <li><a href="${ctx.url(n.path)}"${attrs}>${esc(n.label)}${when(n.note, () => `<small>${esc(n.note)}</small>`)}</a></li>`;
+}).join('\n')}
+  </ul>
+</nav>`;
+}
+
+/** X 共有ボタン（JavaScript不要のインテントリンク） */
+export function shareX(ctx, text) {
+  const u = new URL('https://x.com/intent/tweet');
+  u.searchParams.set('text', text);
+  u.searchParams.set('url', ctx.abs(ctx.pagePath));
+  return `<div class="share">
+  <a class="share-x" href="${esc(u.href)}" target="_blank" rel="noopener"><span aria-hidden="true">𝕏</span> でシェア${EXT_NOTE}</a>
+</div>`;
+}

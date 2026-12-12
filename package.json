@@ -1,0 +1,12 @@
+{
+  "name": "zovel",
+  "private": true,
+  "description": "ZOvel - 作家「ぞ」の小説作品紹介サイト",
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "validate": "node scripts/validate.mjs",
+    "build": "node scripts/build.mjs",
+    "preview": "node scripts/preview.mjs"
+  }
+}

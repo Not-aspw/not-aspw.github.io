@@ -1,0 +1,23 @@
+{
+  "siteName": "ZOvel",
+  "siteUrl": "https://zonarouzo.github.io/",
+  "authorName": "ぞ",
+  "description": "作家「ぞ」の小説作品を紹介するサイトです。各作品は小説投稿サイトでお読みいただけます。",
+  "intro": "ZOvel（ZO＋Novel）は、作家「ぞ」の小説作品を紹介するサイトです。\n作品本文は各小説投稿サイトで公開しています。気になる作品があれば、ぜひ投稿サイトでお読みください。",
+  "logo": null,
+  "logoAlt": "ZOvel",
+  "ogImage": "images/ogp/default.png",
+  "xAccount": null,
+  "platforms": [
+    { "id": "caita", "name": "Caita", "display": "card" },
+    { "id": "narou", "name": "小説家になろう", "display": "button" },
+    { "id": "genseki", "name": "原石航路", "display": "button" },
+    { "id": "kakuyomu", "name": "カクヨム", "display": "button" }
+  ],
+  "about": {
+    "icon": null,
+    "bio": "【テスト用プロフィール】ここに作者の自己紹介文が入ります。正式な文章は後日差し替えます。",
+    "x": null,
+    "authorPages": {}
+  }
+}

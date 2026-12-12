@@ -1,0 +1,163 @@
+// 管理データの簡易検証。errors があればビルドを中止する。
+import fs from 'node:fs';
+import path from 'node:path';
+import { STATIC_DIR } from './data.mjs';
+
+const ID_RE = /^[a-z0-9][a-z0-9-]*$/;
+const CATEGORIES = ['main', 'spinoff', 'other'];
+const SERIES = ['mermaid'];
+const WORK_FIELDS = new Set([
+  'id', 'title', 'series', 'category', 'cover', 'coverAlt', 'ogImage', 'tagline', 'synopsis',
+  'tags', 'length', 'status', 'links', 'related', 'readingGuide', 'readableWithoutMain',
+  'spoilerWarning', 'description',
+]);
+const LINK_FIELDS = new Set(['url', 'label', 'title', 'note', 'image', 'imageAlt']);
+// 公開リポジトリ方針により掲載禁止のホスト（ムーンライトノベルズ等のR18サイト）
+const FORBIDDEN_HOSTS = ['noc.syosetu.com', 'mnlt.syosetu.com', 'mid.syosetu.com', 'novel18.syosetu.com'];
+const TEST_HOSTS = ['example.com', 'example.org', 'example.net'];
+
+export function validate(data) {
+  const errors = [];
+  const warnings = [];
+  const { site, mermaid, works, layout } = data;
+  const platformIds = new Set((site.platforms ?? []).map((p) => p.id));
+
+  const checkImage = (where, p) => {
+    if (p == null || p === '') return;
+    if (typeof p !== 'string') return errors.push(`${where}: 画像パスは文字列で指定してください`);
+    if (/^[a-z]+:\/\//i.test(p) || p.startsWith('//')) {
+      return errors.push(`${where}: 外部URLの画像は使用できません。static/ 配下に配置したファイルのパスを指定してください (${p})`);
+    }
+    if (p.startsWith('/')) return errors.push(`${where}: 画像パスは先頭の / なしで指定してください (${p})`);
+    if (!fs.existsSync(path.join(STATIC_DIR, p))) errors.push(`${where}: 画像ファイルが存在しません: static/${p}`);
+  };
+
+  const checkUrl = (where, u) => {
+    if (typeof u !== 'string' || !u) return errors.push(`${where}: URLがありません`);
+    let url;
+    try { url = new URL(u); } catch { return errors.push(`${where}: 不正なURLです (${u})`); }
+    if (!['http:', 'https:'].includes(url.protocol)) return errors.push(`${where}: http(s) 以外のURLです (${u})`);
+    if (url.protocol === 'http:') warnings.push(`${where}: https ではないURLです (${u})`);
+    if (FORBIDDEN_HOSTS.some((h) => url.hostname === h || url.hostname.endsWith('.' + h))) {
+      errors.push(`${where}: 掲載禁止のサイトへのリンクです (${u})`);
+    }
+    if (TEST_HOSTS.includes(url.hostname)) warnings.push(`${where}: テスト用URLです (${u})`);
+  };
+
+  const checkLinks = (where, links) => {
+    if (links == null) return;
+    if (typeof links !== 'object' || Array.isArray(links)) return errors.push(`${where}: links はオブジェクトで指定してください`);
+    for (const [pid, list] of Object.entries(links)) {
+      if (!platformIds.has(pid)) errors.push(`${where}: 未定義の投稿サイトID "${pid}"（data/site.json の platforms に追加してください）`);
+      if (!Array.isArray(list)) { errors.push(`${where}.${pid}: 配列で指定してください`); continue; }
+      list.forEach((l, i) => {
+        const w = `${where}.${pid}[${i}]`;
+        if (!l || typeof l !== 'object') return errors.push(`${w}: オブジェクトで指定してください`);
+        checkUrl(w, l.url);
+        checkImage(`${w}.image`, l.image);
+        for (const k of Object.keys(l)) if (!LINK_FIELDS.has(k)) warnings.push(`${w}: 未知の項目 "${k}"`);
+      });
+    }
+  };
+
+  // --- site.json ---
+  for (const k of ['siteName', 'authorName']) if (!site[k]) errors.push(`site.json: ${k} は必須です`);
+  try { new URL(site.siteUrl); } catch { errors.push(`site.json: siteUrl が不正です`); }
+  checkImage('site.json logo', site.logo);
+  checkImage('site.json ogImage', site.ogImage);
+  if (!site.ogImage) warnings.push('site.json: 共通OGP画像 (ogImage) が未設定です');
+  const seenP = new Set();
+  for (const p of site.platforms ?? []) {
+    if (!p.id || !p.name) errors.push('site.json platforms: id と name は必須です');
+    if (seenP.has(p.id)) errors.push(`site.json platforms: ID重複 "${p.id}"`);
+    seenP.add(p.id);
+  }
+  if (site.about) {
+    checkImage('site.json about.icon', site.about.icon);
+    if (site.about.x) checkUrl('site.json about.x', site.about.x);
+    checkLinks('site.json about.authorPages', site.about.authorPages);
+  }
+
+  // --- works.json ---
+  const ids = new Set();
+  works.forEach((w, i) => {
+    const where = `works.json [${i}]${w?.id ? ` (${w.id})` : ''}`;
+    if (!w || typeof w !== 'object') return errors.push(`${where}: オブジェクトではありません`);
+    if (!w.id) errors.push(`${where}: id は必須です`);
+    else {
+      if (!ID_RE.test(w.id)) errors.push(`${where}: id は半角英小文字・数字・ハイフンのみ使用できます`);
+      if (ids.has(w.id)) errors.push(`${where}: 作品IDが重複しています "${w.id}"`);
+      ids.add(w.id);
+    }
+    if (!w.title) errors.push(`${where}: title は必須です`);
+    if (!CATEGORIES.includes(w.category)) errors.push(`${where}: category は ${CATEGORIES.join(' / ')} のいずれかです`);
+    if (w.series != null && !SERIES.includes(w.series)) errors.push(`${where}: 未知のシリーズ "${w.series}"`);
+    if ((w.category === 'spinoff' || w.category === 'main') && w.series !== 'mermaid') {
+      errors.push(`${where}: category "${w.category}" の作品は series: "mermaid" を指定してください`);
+    }
+    if (!w.tagline) warnings.push(`${where}: 一行紹介文 (tagline) が未設定です`);
+    if (w.tags != null && !(Array.isArray(w.tags) && w.tags.every((t) => typeof t === 'string'))) errors.push(`${where}: tags は文字列の配列です`);
+    if (w.related != null && !Array.isArray(w.related)) errors.push(`${where}: related は作品IDの配列です`);
+    if (w.readableWithoutMain != null && typeof w.readableWithoutMain !== 'boolean') errors.push(`${where}: readableWithoutMain は true / false です`);
+    checkImage(`${where} cover`, w.cover);
+    checkImage(`${where} ogImage`, w.ogImage);
+    checkLinks(`${where} links`, w.links);
+    for (const k of Object.keys(w)) if (!WORK_FIELDS.has(k)) warnings.push(`${where}: 未知の項目 "${k}"（綴りを確認してください）`);
+  });
+
+  works.forEach((w) => {
+    (w.related ?? []).forEach((rid) => {
+      if (!ids.has(rid)) errors.push(`works.json (${w.id}) related: 存在しない作品ID "${rid}"`);
+      if (rid === w.id) warnings.push(`works.json (${w.id}) related: 自分自身を参照しています`);
+    });
+  });
+
+  // --- mermaid.json ---
+  if (!mermaid.title) errors.push('mermaid.json: title は必須です');
+  const main = works.find((w) => w.id === mermaid.mainWorkId);
+  if (!main) errors.push(`mermaid.json: mainWorkId "${mermaid.mainWorkId}" の作品が works.json にありません`);
+  else if (main.category !== 'main') errors.push(`mermaid.json: mainWorkId の作品は category "main" にしてください`);
+  if (works.filter((w) => w.category === 'main').length > 1) errors.push('works.json: category "main" の作品は1つだけにしてください');
+  for (const k of ['logo', 'mainVisual', 'ogImage']) checkImage(`mermaid.json ${k}`, mermaid[k]);
+
+  // --- layout.json ---
+  const ref = (where, id) => { if (!ids.has(id)) errors.push(`${where}: 存在しない作品ID "${id}"`); };
+  if (!Array.isArray(layout.featured)) errors.push('layout.json: featured は配列です');
+  (layout.featured ?? []).forEach((id) => ref('layout.json featured', id));
+  if (new Set(layout.featured ?? []).size !== (layout.featured ?? []).length) warnings.push('layout.json featured: 同じ作品が重複しています');
+
+  const groupIds = new Set();
+  const listed = { spinoffGroups: new Set(), otherNovelGroups: new Set() };
+  for (const key of ['spinoffGroups', 'otherNovelGroups']) {
+    const groups = layout[key] ?? [];
+    if (!Array.isArray(groups)) { errors.push(`layout.json: ${key} は配列です`); continue; }
+    groups.forEach((g, i) => {
+      const where = `layout.json ${key}[${i}]${g?.id ? ` (${g.id})` : ''}`;
+      if (!g.id) errors.push(`${where}: id は必須です`);
+      else if (!ID_RE.test(g.id)) errors.push(`${where}: id は半角英小文字・数字・ハイフンのみ使用できます`);
+      else if (groupIds.has(g.id)) errors.push(`${where}: グループIDが重複しています`);
+      groupIds.add(g.id);
+      if (!Array.isArray(g.works)) return errors.push(`${where}: works は配列です`);
+      if (new Set(g.works).size !== g.works.length) warnings.push(`${where}: 同じ作品が重複しています`);
+      g.works.forEach((id) => {
+        ref(where, id);
+        listed[key].add(id);
+        const w = works.find((x) => x.id === id);
+        if (w && key === 'spinoffGroups' && w.category !== 'spinoff') warnings.push(`${where}: "${id}" は spinoff ではありません`);
+        if (w && key === 'otherNovelGroups' && w.category !== 'other') warnings.push(`${where}: "${id}" は other ではありません`);
+      });
+    });
+  }
+  for (const w of works) {
+    if (w.category === 'spinoff' && !listed.spinoffGroups.has(w.id)) warnings.push(`作品 "${w.id}" はスピンオフ一覧のどのグループにも掲載されていません`);
+    if (w.category === 'other' && !listed.otherNovelGroups.has(w.id)) warnings.push(`作品 "${w.id}" はその他の小説一覧のどのグループにも掲載されていません`);
+  }
+
+  return { errors, warnings };
+}
+
+export function report({ errors, warnings }) {
+  for (const w of warnings) console.warn(`  [警告] ${w}`);
+  for (const e of errors) console.error(`  [エラー] ${e}`);
+  console.log(`検証結果: エラー ${errors.length} 件 / 警告 ${warnings.length} 件`);
+}
